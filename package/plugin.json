@@ -1,0 +1,33 @@
+{
+  "manifestVersion": 1,
+  "id": "pano-study.baidu-streetview",
+  "version": "0.1.0",
+  "displayName": { "en": "Baidu Street View", "zh-CN": "百度街景" },
+  "description": {
+    "en": "Collect current and historical panoramas by area, look up SVIDs and download panoramic JPEG images.",
+    "zh-CN": "按区域采集当前及历史街景，按 SVID 查询拍摄信息，下载全景 JPEG 影像。"
+  },
+  "publisher": "pano-study",
+  "license": "LicenseRef-Proprietary",
+  "engines": { "panoone": ">=0.7.0-0 <2.0.0", "pluginApi": "~0.1.0" },
+  "platforms": ["any"],
+  "runtime": { "type": "node", "entry": "main.mjs" },
+  "activation": ["onSource:baidu"],
+  "permissions": { "network": { "mode": "gateway", "hosts": ["mapsv0.bdimg.com"] }, "filesystem": "scoped" },
+  "contributes": {
+    "sources": [{
+      "namespace": "baidu",
+      "capabilities": {
+        "discover": { "region": ["Polygon", "MultiPolygon"], "resume": "checkpoint" },
+        "ids": { "lookup": true }, "estimate": true,
+        "geometry": { "type": "point", "required": true },
+        "assets": ["image"], "acquire": { "strategies": ["tiles"] }
+      },
+      "fields": "fields.json",
+      "settings": "discovery.json",
+      "acquireSettings": "download.json",
+      "politeness": { "maxConcurrency": 96 }
+    }]
+  },
+  "files": {}
+}

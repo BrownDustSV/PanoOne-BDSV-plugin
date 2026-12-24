@@ -1,0 +1,6 @@
+[
+  { "name": "capture_type", "type": "string", "label": { "en": "Capture type", "zh-CN": "拍摄类型" } },
+  { "name": "current_pano_id", "type": "string", "label": { "en": "Current panorama SVID", "zh-CN": "当前街景 SVID" } },
+  { "name": "capture_date", "type": "string", "label": { "en": "Capture date", "zh-CN": "拍摄日期" } },
+  { "name": "heading", "type": "number", "label": { "en": "Heading", "zh-CN": "拍摄方向" } }
+]

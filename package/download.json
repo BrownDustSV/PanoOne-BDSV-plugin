@@ -1,0 +1,6 @@
+{
+  "type": "object",
+  "properties": {
+    "zoom": { "type": "integer", "enum": [2, 3, 4], "default": 3, "title": "百度街景分辨率等级" }
+  }
+}

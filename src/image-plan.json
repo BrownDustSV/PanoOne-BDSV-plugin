@@ -1,0 +1,27 @@
+{
+  "planVersion": 1,
+  "asset": { "kind": "image/equirect" },
+  "stages": [],
+  "fetch": {
+    "strategy": "tiles",
+    "urlTemplate": "https://mapsv0.bdimg.com/?qt=pdata&sid={record.id}&pos={y}_{x}&z={var.zoom}&from=PC",
+    "headers": { "Referer": "https://maps.baidu.com/" },
+    "tileWidth": 512, "tileHeight": 512, "exactTileSize": true,
+    "cols": "4", "rows": "2", "missingTile": "fail",
+    "retries": { "attempts": 4, "backoffMs": 400, "retryOn": ["5xx", "408", "429", "network"], "retryDecodeErrors": true }
+  },
+  "postprocess": [
+    { "op": "resize", "mode": "panorama", "width": "coalesce(settings.resizeWidth, 0)", "height": "coalesce(settings.resizeHeight, 0)" },
+    { "op": "encode", "format": "jpeg", "quality": "coalesce(settings.jpegQuality, 80)" },
+    { "op": "embed", "profile": "gpano-exif", "sourceId": "{record.id}", "creator": "Baidu", "imageNumber": 0, "options": "settings.panoramaMetadata" }
+  ],
+  "output": {
+    "template": "coalesce(settings.namingTemplate, '{source_id}.jpg')",
+    "vars": {
+      "zoom": "3", "lat": "record.latitude", "lon": "record.longitude",
+      "heading": "round(coalesce(record.heading, 0))", "year": "coalesce(record.date.year, 0)", "month": "coalesce(record.date.month, 0)"
+    }
+  },
+  "manifest": { "success": { "heading": "coalesce(record.heading, '')", "captured_at": "coalesce(record.capture_date, if(record.captured_at == null, '', rfc3339(record.captured_at)))" } },
+  "existing": { "rendered": { "sizeCheck": "file.width == if(settings.resizeWidth > 0, settings.resizeWidth, if(var.zoom == 4, 4096, if(var.zoom == 3, 2048, 1024))) && file.height == if(settings.resizeHeight > 0, settings.resizeHeight, if(var.zoom == 4, 2048, if(var.zoom == 3, 1024, 512)))" } }
+}

@@ -1,0 +1,8 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "samplingIntervalMeters": { "type": "integer", "minimum": 1, "default": 100, "title": "采样间距（米）" },
+    "includeHistory": { "type": "boolean", "default": true, "title": "包含历史影像" }
+  }
+}
