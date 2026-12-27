@@ -87,7 +87,7 @@ async function discover({ region, settings = {}, taskId, checkpoint }, ctx) {
 }
 
 function resolve({ assets = [{ kind: "image" }], acquireSettings = {} }) {
-  const zoom = acquireSettings.zoom ?? 3;
+  const zoom = acquireSettings.plugin?.zoom ?? acquireSettings.zoom ?? 3;
   if (![2, 3, 4].includes(zoom)) throw new PluginError("invalid_data", "百度街景支持 z2、z3 和 z4");
   if (!assets.length || assets.some(({ kind }) => !["image", "image/equirect"].includes(kind))) {
     throw new PluginError("unsupported", "百度街景提供全景影像");

@@ -96,10 +96,11 @@ try {
   }
   assert.equal(records[0].id, current.id);
   for (const zoom of [2, 3, 4]) {
-    const settings = { zoom, namingTemplate: "{source_id}_z{zoom}.jpg", resizeWidth: 0, resizeHeight: 0 };
+    const settings = { plugin: { zoom }, namingTemplate: "{source_id}_z{zoom}.jpg", resizeWidth: 0, resizeHeight: 0 };
     const { source, templates } = await service.resolveAcquisition("baidu", { assets: [{ kind: "image" }], acquireSettings: settings }, { signal });
     schemas.result("source.resolve", { templates });
     assert.deepEqual(source.allowedHosts, ["mapsv0.bdimg.com"]);
+    assert.equal(templates[0].output.vars.zoom, String(zoom));
     assert.equal(templates[0].fetch.headers.Referer, "https://maps.baidu.com/");
     if (!workerPath) continue;
     const outputDir = join(stateDir, "images");
@@ -117,6 +118,10 @@ try {
     assert.equal(run().manifestRow.status, "exists");
     assert.equal((await stat(path)).mtimeMs, before.mtimeMs);
   }
+  const mixed = await service.resolveAcquisition("baidu", {
+    assets: [{ kind: "image" }], acquireSettings: { zoom: 2, plugin: { zoom: 4 } },
+  }, { signal });
+  assert.equal(mixed.templates[0].output.vars.zoom, "4");
   await service.setEnabled(manifest.id, false);
   assert(!(await service.listSources()).some(({ namespace }) => namespace === "baidu"));
   await service.setEnabled(manifest.id, true);

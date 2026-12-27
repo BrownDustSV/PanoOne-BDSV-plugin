@@ -7,12 +7,20 @@
 ```powershell
 $panoOne = (Resolve-Path ../PanoOne).Path
 git -C $panoOne rev-parse HEAD
+npm ci --prefix "$panoOne/service-runtime"
 npm ci
 npm run build -- $panoOne
 npm test -- $panoOne BrownDustSV/PanoOne-BDSV-plugin
 ```
 
 构建脚本将插件和 SDK 打包到 `dist/package/`，生成运行文件的校验值、安装包与校验文件。试装会检查插件清单、权限、协议消息、SVID 输入、采样估算及三个分辨率的下载计划，并卸载测试副本。最后一条命令还会输出插件索引需要的 JSON 条目。
+
+PanoOne 0.7.1 通过 `settings` 提供采样间距和历史影像选项，通过 `acquireSettings.plugin.zoom` 提供下载等级。试装同时检查默认等级、旧任务的 `acquireSettings.zoom` 和两处参数同时出现时的优先顺序。可以追加正式版 `panoon-tui` 的路径，用主程序的 Rust 校验器逐项检查下载计划。
+
+```powershell
+$validator = Read-Host "输入 panoon-tui 可执行文件完整路径"
+npm test -- $panoOne BrownDustSV/PanoOne-BDSV-plugin $validator
+```
 
 ## 联网验证
 

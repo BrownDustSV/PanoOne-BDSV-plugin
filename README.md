@@ -44,16 +44,14 @@
 
 ### 兼容条件
 
-插件使用 PanoOne Plugin API `0.1.x`。主程序需要支持第三方数据源的区域采集、项目记录导入、项目下载和外部 ID 下载。下载执行器需要支持 `tiles` 中的 `headers` 和 `exactTileSize`。使用局域网执行节点时，节点也需要支持这两项设置。
-
-公开版 PanoOne 0.7.0 的采集和下载菜单仅列出 Google Street View 与 Mapillary。使用该版本时，即使安装并启用插件，菜单中仍然看不到百度街景。安装前请核实主程序具备上述功能。
+请使用 PanoOne **0.7.1** 或更高的兼容版本，插件接口为 `0.1.x`。Windows x64 已在 PanoOne 0.7.1 上验证。使用局域网执行节点时，节点也需支持 `tiles` 下载计划中的 `headers` 和 `exactTileSize`。
 
 ### 安装
 
-1. 将以下两个文件保存到同一目录。使用源码时，请按[构建说明](#从源码构建)生成文件。
+1. 打开「插件 → 插件管理 → 安装插件」。公开发布后可输入 `github:BrownDustSV/PanoOne-BDSV-plugin@v0.1.0`。从本地安装时，请将以下两个文件保存到同一目录，点击「选择文件」并选择 `.panoplugin`。使用源码时，请按[构建说明](#从源码构建)生成文件。
    - `pano-study.baidu-streetview-0.1.0-any.panoplugin`
    - `pano-study.baidu-streetview-0.1.0-any.panoplugin.sha256`
-2. 在 PanoOne 中打开「插件 → 插件管理 → 安装插件」，选择 `.panoplugin` 文件，点击「检查插件包」。
+2. 点击「检查插件包」。
 3. 核对插件 ID、发布者 `pano-study`、版本和权限。当前构建未签名，请确认文件来源可信后安装。
 4. 在「已安装的插件」中启用「百度街景」。如果其他插件正在提供同名的 `baidu` 数据源，请先停用那个插件。
 
@@ -88,6 +86,7 @@
 
 ```powershell
 $panoOne = (Resolve-Path ../PanoOne).Path
+npm ci --prefix "$panoOne/service-runtime"
 npm ci
 npm run build -- $panoOne
 npm test -- $panoOne

@@ -64,6 +64,7 @@ const launcher = spawn(resolve(launcherArg), runtime === "desktop" ? [] : ["--bi
     PANOONE_CONFIG_DIR: join(scratch, "config"), PANOONE_KERNEL_DIR: join(scratch, "kernel"),
     PANOONE_PLUGINS_DIR: join(scratch, "plugins"), PANOON_RUNTIME_STATE_DIR: join(scratch, "runtime"),
     PANOON_DIAGNOSTICS_DIR: join(scratch, "diagnostics"), PANOON_AREA_JOB_STATE_FILE: join(scratch, "area.json"),
+    PANOON_DISTRIBUTED_STATE_FILE: join(scratch, "distributed-jobs.json"),
     PANOON_MAPILLARY_PYTHON: resolve(pythonArg), PANOON_NODE_BIN: process.execPath,
     PANOON_USER_SETTINGS_FILE: join(scratch, "user-settings.json"),
     ...(runtime === "desktop" ? { WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: `--remote-debugging-port=${webPort}`,
@@ -131,7 +132,7 @@ try {
   else await openWeb();
   page.setDefaultTimeout(35000);
   await page.getByRole("button", { name: /^(Plugins|插件)$/ }).click();
-  await page.locator('[data-plugin-id="panoone.gsv"]').waitFor({ timeout: 90000 });
+  await page.locator("[data-plugin-manager-tab]").waitFor({ timeout: 90000 });
   const source = page.locator("#plugins-source");
   await source.fill(archive);
   await page.getByRole("button", { name: /^(Check package|检查插件包|检查安装包|检查包)$/ }).click();

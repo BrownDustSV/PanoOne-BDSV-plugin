@@ -1,11 +1,12 @@
 import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
 import { mkdir, mkdtemp, readFile } from "node:fs/promises";
 import { basename, join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import manifest from "../package/plugin.json" with { type: "json" };
 import { loadSchemas } from "./schemas.mjs";
 
-const [hostArg, repository] = process.argv.slice(2);
+const [hostArg, repository, planValidator] = process.argv.slice(2);
 if (!hostArg) throw new Error("请指定 PanoOne 源码目录");
 const host = resolve(hostArg);
 const load = file => import(pathToFileURL(join(host, "service-runtime/plugins", file)).href);
@@ -62,8 +63,17 @@ try {
   const { estimate } = await call("source.estimate", { region, settings: {} });
   assert.equal(estimate.requests, 1);
   const resolvePlan = acquireSettings => call("source.resolve", { assets: [{ kind: "image" }], acquireSettings });
-  for (const settings of [{}, { zoom: 2 }, { zoom: 3 }, { zoom: 4 }]) {
-    const zoom = settings.zoom ?? 3;
+  for (const [settings, zoom] of [
+    [{}, 3],
+    [{ plugin: {} }, 3],
+    [{ zoom: 2, plugin: { zoom: 4 } }, 4],
+    [{ plugin: { zoom: 2 } }, 2],
+    [{ plugin: { zoom: 3 } }, 3],
+    [{ plugin: { zoom: 4 } }, 4],
+    [{ zoom: 4, plugin: { zoom: 2 } }, 2],
+    [{ zoom: 2 }, 2],
+    [{ zoom: 4 }, 4],
+  ]) {
     const { templates: [plan] } = await resolvePlan(settings);
     assert.equal(plan.asset.kind, "image/equirect");
     assert.equal(plan.fetch.strategy, "tiles");
@@ -73,12 +83,19 @@ try {
     assert.equal(plan.fetch.missingTile, "fail");
     assert.equal(plan.fetch.tileWidth, 512);
     assert.equal(plan.fetch.tileHeight, 512);
+    assert.equal(plan.output.vars.zoom, String(zoom), JSON.stringify(settings));
     assert.equal(Number(plan.fetch.cols), 2 ** (zoom - 1));
     assert.equal(Number(plan.fetch.rows), 2 ** (zoom - 2));
-    assert.equal(plan.output.vars.zoom, String(zoom));
     assert.equal(plan.postprocess.find(step => step.op === "embed").creator, "Baidu");
+    if (planValidator) {
+      execFileSync(resolve(planValidator), ["validate-transfer-plan", "-"], {
+        input: JSON.stringify(plan), timeout: 10000, windowsHide: true,
+        env: { ...process.env, PANOON_DIAGNOSTICS_DIR: join(stateDir, "diagnostics") },
+      });
+    }
   }
   await assert.rejects(resolvePlan({ zoom: 5 }), { category: "invalid_data" });
+  await assert.rejects(resolvePlan({ zoom: 2, plugin: { zoom: 5 } }), { category: "invalid_data" });
 } finally {
   await pluginHost.stopAll();
 }
